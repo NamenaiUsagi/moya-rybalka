@@ -1,0 +1,38 @@
+from django.contrib import admin
+from django.urls import include, path
+from diary import monitor_views, offline_areas, place_lookup, views
+
+urlpatterns = [
+    path('', views.shell),
+    path('admin/', admin.site.urls),
+    path('sw.js', views.service_worker),
+    path('monitor/', monitor_views.dashboard),
+    path('monitor/data', monitor_views.data),
+    path('account/monitor/', monitor_views.account_dashboard),
+    path('api/site-admin/monitor', monitor_views.account_data),
+    path('api/site-admin/', include('diary.site_admin_urls')),
+    path('api/monitor/visit', monitor_views.visit),
+    path('api/health', views.health),
+    path('api/places/reverse', place_lookup.reverse),
+    path('api/places/offline-area', offline_areas.detail),
+    path('api/places/offline-area/coverage', offline_areas.coverage),
+    path('api/places/offline-area/source', offline_areas.source),
+    path('api/session', views.session),
+    path('api/register', views.register),
+    path('api/login', views.sign_in),
+    path('api/auth/code', views.verify_email_code),
+    path('api/auth/code/resend', views.resend_email_code),
+    path('api/logout', views.sign_out),
+    path('api/profile/nickname', views.change_nickname),
+    path('api/profile/avatar', views.change_avatar),
+    path('api/profile/avatar/remove', views.remove_avatar),
+    path('api/profile/avatar/<int:user_id>/<uuid:version>', views.avatar_image),
+    path('api/password/change', views.change_password),
+    path('api/password/reset', views.request_reset),
+    path('api/password/confirm', views.confirm_reset),
+    path('api/operations', views.operation),
+    path('api/changes', views.changes),
+    path('api/gallery/', include('gallery.urls')),
+    path('api/channels/', include('clubs.urls')),
+    path('api/clubs/', include('clubs.urls', namespace='legacy_clubs')),
+]

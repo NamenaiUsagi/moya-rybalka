@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173e35">
+  <meta name="color-scheme" content="light">
+  <title>Мониторинг сайта · Моя рыбалка</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/monitor.css">
+  <script defer src="/assets/monitor.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К показателям</a>
+  <header class="site-header">
+    <div class="page-width header-content">
+      <a class="brand" href="/" aria-label="Моя рыбалка, открыть дневник">
+        <img src="/assets/icon.svg" width="42" height="42" alt="">
+        <span>Моя рыбалка</span>
+      </a>
+      <nav class="header-links" aria-label="Управление сайтом">
+        {% if account_monitor %}
+        <a class="back-link" href="/#/admin-account">Управление сайтом</a>
+        <a class="back-link" href="/#/account">В аккаунт</a>
+        {% else %}
+        <a class="back-link" href="/#/account">В аккаунт</a>
+        <a class="back-link" href="/">Открыть дневник <span aria-hidden="true">↗</span></a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-width monitor" data-endpoint="{% if account_monitor %}/api/site-admin/monitor{% else %}/monitor/data{% endif %}">
+    <section class="overview" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Мониторинг сайта</h1>
+        <p>Посещения публичного сайта и нагрузка на ноутбук</p>
+      </div>
+      <div class="overview-controls">
+        <div class="refresh-info">
+          <p id="monitor-status" role="status" data-state="loading">Загрузка показателей</p>
+          <p class="refresh-time" id="refresh-time" hidden>Обновлено в <time id="updated-at"></time></p>
+        </div>
+        <button id="refresh-button" type="button">Обновить</button>
+      </div>
+    </section>
+
+    <p id="monitor-error" class="load-error" role="alert" hidden></p>
+    <noscript><p class="load-error">Для просмотра показателей включите JavaScript.</p></noscript>
+
+    <div class="monitor-grid" id="monitor-grid"{% if account_monitor %} hidden{% endif %}>
+      <section class="panel server-panel" aria-labelledby="server-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="server-title">Публичный сервер</h2>
+            <p>Процесс, который обслуживает посетителей сайта</p>
+          </div>
+        </div>
+        <div class="server-resources">
+          <div class="resource">
+            <div class="resource-heading">
+              <span id="server-cpu-label">Процессор</span>
+              <strong id="server-cpu-value">—</strong>
+            </div>
+            <meter id="server-cpu-meter" aria-labelledby="server-cpu-label" min="0" max="100" value="0" hidden></meter>
+            <p class="memory-detail">Доля от полной мощности процессора ноутбука</p>
+          </div>
+          <div class="resource">
+            <div class="resource-heading">
+              <span>Оперативная память</span>
+              <strong id="server-memory-value">—</strong>
+            </div>
+          </div>
+        </div>
+        <p class="panel-note" id="server-note" hidden></p>
+      </section>
+
+      {% if account_monitor %}
+      <section class="panel storage-panel" aria-labelledby="storage-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="storage-title">Фото и видео</h2>
+            <p>Объём файлов всех пользователей на этом сервере</p>
+          </div>
+        </div>
+        <p class="panel-note" id="storage-unavailable" hidden>Данные о хранилище временно недоступны.</p>
+        <div class="storage-grid" id="storage-metrics" hidden>
+          <div class="storage-group">
+            <div class="resource">
+              <div class="resource-heading">
+                <span id="storage-label">Занято из общего лимита</span>
+                <strong id="storage-value">—</strong>
+              </div>
+              <meter id="storage-meter" aria-labelledby="storage-label" min="0" max="100" value="0" hidden></meter>
+              <p class="memory-detail" id="storage-limit-note" hidden></p>
+            </div>
+            <dl class="storage-details">
+              <div id="storage-available-row" hidden><dt>Доступно для новых файлов</dt><dd id="storage-available">—</dd></div>
+              <div><dt>Галерея и поездки</dt><dd id="storage-gallery">—</dd></div>
+              <div><dt>Файлы из каналов</dt><dd id="storage-chat">—</dd></div>
+              <div><dt>Аватарки</dt><dd id="storage-avatars">—</dd></div>
+              <div><dt>Все изображения</dt><dd id="storage-photos">—</dd></div>
+              <div><dt>Все видео</dt><dd id="storage-videos">—</dd></div>
+            </dl>
+          </div>
+          <div class="storage-group">
+            <h3>Диск приложения</h3>
+            <dl class="storage-details">
+              <div><dt>Свободно на диске</dt><dd id="storage-disk-free">—</dd></div>
+              <div id="storage-reserve-row" hidden><dt>Резерв свободного места</dt><dd id="storage-reserve">—</dd></div>
+              <div id="storage-database-row" hidden><dt>База данных с журналом</dt><dd id="storage-database">—</dd></div>
+            </dl>
+            <p class="panel-note" id="storage-database-note" hidden>Размер базы включает файлы, записи дневника и служебные данные.</p>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="panel visits-panel" aria-labelledby="visits-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="visits-title">Посещения</h2>
+            <p>Открытия сайта за последние 7 дней</p>
+          </div>
+          <dl class="visit-totals">
+            <div><dt>Сегодня</dt><dd id="visits-today">—</dd></div>
+            <div><dt>За 7 дней</dt><dd id="visits-week">—</dd></div>
+          </dl>
+        </div>
+        <div class="visit-figure">
+          <ol class="visit-bars" id="visit-bars" aria-label="Посещения по дням"></ol>
+          <p class="chart-empty" id="visits-empty" hidden>Пока нет зарегистрированных посещений.</p>
+        </div>
+        <p class="panel-note">В браузере учитывается не больше одного посещения за 30 минут.</p>
+        <p class="panel-note collection-time" id="collection-time" hidden>Сбор данных начат <time id="started-at"></time></p>
+      </section>
+
+      <section class="panel machine-panel" aria-labelledby="machine-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="machine-title">Ноутбук</h2>
+            <p>Общая нагрузка на устройство</p>
+          </div>
+        </div>
+        <div class="resource">
+          <div class="resource-heading">
+            <span id="cpu-label">Процессор</span>
+            <strong id="cpu-value">—</strong>
+          </div>
+          <meter id="cpu-meter" aria-labelledby="cpu-label" min="0" max="100" value="0" hidden></meter>
+        </div>
+        <div class="resource">
+          <div class="resource-heading">
+            <span id="memory-label">Оперативная память</span>
+            <strong id="memory-value">—</strong>
+          </div>
+          <meter id="memory-meter" aria-labelledby="memory-label" min="0" max="100" value="0" hidden></meter>
+          <p class="memory-detail" id="memory-detail" hidden></p>
+        </div>
+        <p class="panel-note" id="machine-empty" hidden>Показатели устройства пока недоступны.</p>
+      </section>
+
+      <section class="panel traffic-panel" aria-labelledby="traffic-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="traffic-title">Запросы к серверу</h2>
+            <p>Публичный сайт за последние 5 минут</p>
+          </div>
+        </div>
+        <dl class="traffic-totals">
+          <div><dt>Запросы</dt><dd id="traffic-requests">—</dd></div>
+          <div><dt>Среднее время ответа</dt><dd id="traffic-mean">—</dd></div>
+          <div><dt>Ошибки сервера</dt><dd id="traffic-errors">—</dd></div>
+        </dl>
+
+        <div class="traffic-chart-heading">
+          <h3>Последние 30 минут</h3>
+          <ul class="chart-legend" aria-label="Цвета графика">
+            <li><span class="dot" aria-hidden="true"></span>Запросы</li>
+            <li><span class="dot error-dot" aria-hidden="true"></span>Ошибки 5xx</li>
+          </ul>
+        </div>
+        <div class="traffic-figure" aria-hidden="true">
+          <ol class="traffic-bars" id="traffic-bars"></ol>
+          <p class="chart-empty" id="traffic-empty" hidden>За этот период запросов нет.</p>
+        </div>
+        <div class="traffic-scale" aria-hidden="true">
+          <time id="traffic-start"></time>
+          <time id="traffic-end"></time>
+        </div>
+
+        <details class="traffic-details" id="traffic-details" hidden>
+          <summary>Значения по минутам</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Время</th><th scope="col">Запросы</th><th scope="col">Ошибки 5xx</th><th scope="col">Время ответа</th></tr></thead>
+              <tbody id="traffic-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

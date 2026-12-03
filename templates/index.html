@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173e35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Места, улов и впечатления — ваш личный дневник рыбалок, который всегда под рукой.">
+  <meta name="color-scheme" content="light">
+  <title>Моя рыбалка — личный дневник</title>
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  {% for stylesheet in stylesheets %}<style>{{ stylesheet|safe }}</style>
+  {% endfor %}
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+  <div id="app">
+    <main class="boot" id="main" tabindex="-1">
+      <img src="/assets/icon.svg" width="64" height="64" alt="">
+      <p>Моя рыбалка</p>
+      <span class="loading-line" aria-hidden="true"></span>
+      <p class="boot-status" role="status">Открываем сохранённый дневник…</p>
+      <div class="boot-recovery">
+        <p>Дневник открывается дольше обычного.</p>
+        <a class="btn-secondary" href="/">Открыть снова</a>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <noscript><p class="noscript">Для работы дневника включите JavaScript в настройках браузера.</p></noscript>
+  {% for source in scripts %}<script>{{ source|safe }}</script>
+  {% endfor %}
+</body>
+</html>

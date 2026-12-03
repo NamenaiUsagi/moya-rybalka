@@ -1,0 +1,7 @@
+from decimal import Decimal
+
+
+MAX_PLACE_LENGTH = 200
+MAX_GEAR_LENGTH = 1000
+MAX_CATCH_QUANTITY = 9999
+MAX_CATCH_MASS_KG = Decimal('9999.999')
